@@ -1,100 +1,182 @@
-
-module Main where
-
+import Text.Read (readMaybe)
 import Model
 import Domain
 
+-- Helper para ler um Int com validação segura
+lerInt :: String -> IO (Maybe Int)
+lerInt prompt = do
+    putStrLn prompt
+    input <- getLine
+    return (readMaybe input)
+
+
+guardarNovoPaciente :: Paciente -> [Paciente] -> IO [Paciente]
+guardarNovoPaciente novoPaciente pacientes =
+    case registarPaciente novoPaciente pacientes of
+        Left erro -> do
+            putStrLn erro
+            return pacientes
+        Right atualizados -> do
+            putStrLn "Paciente registado com sucesso!"
+            return atualizados
 -- op 1
-verPacientePorNut :: IO ()
-verPacientePorNut = do
+procurarOuRegistarPaciente :: [Paciente] -> IO [Paciente]
+procurarOuRegistarPaciente pacientes = do
     putStrLn "Insira o numero de utente:"
     nut <- getLine
-    case procurarPacienteNUt nut pacientesExemplo of
-        Just p  -> print p
-        Nothing -> putStrLn "O paciente procurado nao foi encontrado."
+    case procurarPacienteNUt nut pacientes of
+        Just p -> do
+            print p
+            return pacientes
+        Nothing -> do
+            putStrLn ("Paciente com numero de utente " ++ nut ++ " nao encontrado. Deseja registar agora? (s/n)")
+            resp <- getLine
+            if resp == "s" || resp == "S"
+                then do
+                    putStrLn "Insira o nome do paciente:"
+                    nome <- getLine
+                    mIdade <- lerInt "Insira a idade do paciente:"
+                    putStrLn "Insira o contacto do paciente:"
+                    contacto <- getLine
+                    case mIdade of
+                        Nothing -> do
+                            putStrLn "Idade invalida. Registo cancelado."
+                            return pacientes
+                        Just idade ->
+                            if idade < 0
+                                then do
+                                    putStrLn "A idade nao pode ser negativa. Registo cancelado."
+                                    return pacientes
+                                else guardarNovoPaciente (Paciente nut nome idade contacto) pacientes
+                else return pacientes
 
 -- op 2
-verConsultasPaciente :: IO ()
-verConsultasPaciente = do
+verConsultasPaciente :: [Consulta] -> IO ()
+verConsultasPaciente consultas = do
     putStrLn "Insira o numero de utente:"
     nut <- getLine
-    let lista = consultasDoPaciente nut consultasExemplo
-    mapM_ print lista
+    let lista = consultasDoPaciente nut consultas
+    if null lista
+        then putStrLn "Nao existem consultas para este paciente."
+        else mapM_ print lista
 
 -- op 3
-verTotalConsultasPaciente :: IO ()
-verTotalConsultasPaciente = do
+verTotalConsultasPaciente :: [Consulta] -> IO ()
+verTotalConsultasPaciente consultas = do
     putStrLn "Insira o numero de utente:"
     nut <- getLine
-    let total = contarConsultasPaciente nut consultasExemplo
+    let total = contarConsultasPaciente nut consultas
     print total
 
 -- op 4
-verPacientesSemConsultas :: IO ()
-verPacientesSemConsultas = do
-    let semConsultas = pacientesSemConsultas pacientesExemplo consultasExemplo
+verPacientesSemConsultas :: [Paciente] -> [Consulta] -> IO ()
+verPacientesSemConsultas pacientes consultas = do
+    let semConsultas = pacientesSemConsultas pacientes consultas
     if null semConsultas
         then putStrLn "Nao existem pacientes sem consultas."
         else mapM_ print semConsultas
 
 -- op 5
-verMedicosDisponiveis :: IO ()
-verMedicosDisponiveis = do
+verMedicosDisponiveis :: [Medico] -> [Consulta] -> IO ()
+verMedicosDisponiveis medicos consultas = do
     putStrLn "Insira o dia (AAAA-MM-DD):"
     dia <- getLine
     putStrLn "Insira a hora (HH:MM):"
     hora <- getLine
-    let disponiveis = medicosDisponiveis dia hora medicosExemplo consultasExemplo
-    mapM_ print disponiveis
+    let disponiveis = medicosDisponiveis dia hora medicos consultas
+    if null disponiveis
+        then putStrLn "Nao existem medicos disponiveis nesse horario."
+        else mapM_ print disponiveis
 
 -- op 6
-verConsultasEspecialidade :: IO ()
-verConsultasEspecialidade = do
+verConsultasEspecialidade :: [Medico] -> [Consulta] -> IO ()
+verConsultasEspecialidade medicos consultas = do
     putStrLn "Insira a especialidade:"
     esp <- getLine
-    let filtradas = filtrarConsultasPorEspecialidade esp medicosExemplo consultasExemplo
-    mapM_ print filtradas
+    let filtradas = filtrarConsultasPorEspecialidade esp medicos consultas
+    if null filtradas
+        then putStrLn "Nao existem consultas para essa especialidade."
+        else mapM_ print filtradas
 
 -- op 7
+procurarOuRegistarMedico :: [Medico] -> IO [Medico]
+procurarOuRegistarMedico medicos = do
+    mId <- lerInt "Insira o ID do medico:"
+    case mId of
+        Nothing -> do
+            putStrLn "ID invalido."
+            return medicos
+        Just idM ->
+            case procurarMedicoId idM medicos of
+                Just m -> do
+                    print m
+                    return medicos
+                Nothing -> do
+                    putStrLn ("Medico com ID " ++ show idM ++ " nao encontrado. Deseja registar agora? (s/n)")
+                    resp <- getLine
+                    if resp == "s" || resp == "S"
+                        then do
+                            putStrLn "Insira o nome do medico:"
+                            nome <- getLine
+                            putStrLn "Insira a especialidade:"
+                            esp <- getLine
+                            let novoMedico = Medico idM nome esp
+                            case registarMedico novoMedico medicos of
+                                Left erro -> do
+                                    putStrLn erro
+                                    return medicos
+                                Right atualizados -> do
+                                    putStrLn "Medico registado com sucesso!"
+                                    return atualizados
+                        else return medicos
+
+
 main :: IO ()
-main = do
+main = menuLoop pacientesExemplo medicosExemplo consultasExemplo
+
+menuLoop :: [Paciente] -> [Medico] -> [Consulta] -> IO ()
+menuLoop pacientes medicos consultas = do
     putStrLn "--------------------------------------------"
     putStrLn "                    Menu                    "
     putStrLn "--------------------------------------------"
-    putStrLn "(1) Procurar paciente por numero de utente"
+    putStrLn "(1) Procurar paciente por NUT (ou registar se nao existir)"
     putStrLn "(2) Listar consultas de um paciente"
     putStrLn "(3) Contar consultas de um paciente"
     putStrLn "(4) Listar pacientes sem consultas"
     putStrLn "(5) Listar medicos disponiveis por dia e hora"
-    putStrLn "(6) Filtrar consultas por especialidade\n"
+    putStrLn "(6) Filtrar consultas por especialidade"
+    putStrLn "(7) Procurar medico por ID (ou registar se nao existir)\n"
     putStrLn "(0) Sair"
     putStrLn "--------------------------------------------"
 
     putStrLn "Insira a opcao:"
     opcao <- getLine
-    escolherOpcao opcao
+    escolherOpcao opcao pacientes medicos consultas
 
-escolherOpcao :: String -> IO ()
-escolherOpcao opcao
+escolherOpcao :: String -> [Paciente] -> [Medico] -> [Consulta] -> IO ()
+escolherOpcao opcao pacientes medicos consultas
     | opcao == "1" = do
-                     verPacientePorNut
-                     main
+                     novosPacientes <- procurarOuRegistarPaciente pacientes
+                     menuLoop novosPacientes medicos consultas
     | opcao == "2" = do
-                     verConsultasPaciente
-                     main
+                     verConsultasPaciente consultas
+                     menuLoop pacientes medicos consultas
     | opcao == "3" = do
-                     verTotalConsultasPaciente
-                     main
+                     verTotalConsultasPaciente consultas
+                     menuLoop pacientes medicos consultas
     | opcao == "4" = do
-                     verPacientesSemConsultas
-                     main
+                     verPacientesSemConsultas pacientes consultas
+                     menuLoop pacientes medicos consultas
     | opcao == "5" = do
-                     verMedicosDisponiveis
-                     main
+                     verMedicosDisponiveis medicos consultas
+                     menuLoop pacientes medicos consultas
     | opcao == "6" = do
-                     verConsultasEspecialidade
-                     main
+                     verConsultasEspecialidade medicos consultas
+                     menuLoop pacientes medicos consultas
+    | opcao == "7" = do
+                     novosMedicos <- procurarOuRegistarMedico medicos
+                     menuLoop pacientes novosMedicos consultas
     | opcao == "0" = putStrLn "A sair do programa!"
     | otherwise    = do
                      putStrLn "Opcao invalida."
-                     main
+                     menuLoop pacientes medicos consultas

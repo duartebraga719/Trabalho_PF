@@ -3,11 +3,11 @@ module Domain where
 
 import Model
 
-registarPaciente :: Paciente -> [Paciente] -> [Paciente]
+registarPaciente :: Paciente -> [Paciente] -> Either String [Paciente]
 registarPaciente paciente pacientes =
     case procurarPacienteNUt (numUtente paciente) pacientes of
-        Just _  -> pacientes
-        Nothing -> paciente : pacientes
+        Just _  -> Left ("Ja existe um paciente com o numero de utente " ++ numUtente paciente ++ ".")
+        Nothing -> Right (paciente : pacientes)
 
 pesquisarPacienteNome :: String -> [Paciente] -> [Paciente]
 pesquisarPacienteNome _ [] = []

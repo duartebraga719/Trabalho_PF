@@ -1,3 +1,4 @@
+
 import Text.Read (readMaybe)
 import Model
 import Domain

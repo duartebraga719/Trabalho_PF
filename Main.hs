@@ -1,6 +1,7 @@
 import Text.Read (readMaybe)
 import Model
 import Domain
+import Parsing (parsePacientes, parseMedicos, parseConsultas, formatarPacientes, formatarMedicos, formatarConsultas, validarData, validarHora)
 
 -- Helper para ler um Int com validação segura
 lerInt :: String -> IO (Maybe Int)
@@ -9,6 +10,23 @@ lerInt prompt = do
     input <- getLine
     return (readMaybe input)
 
+-- Leitura única no arranque (com fallback se falhar o parse)
+carregarFicheiro :: FilePath -> (String -> Either String [a]) -> [a] -> IO [a]
+carregarFicheiro caminho parser fallback = do
+    conteudo <- readFile caminho
+    case parser conteudo of
+        Right dados -> return dados
+        Left erro -> do
+            putStrLn ("Aviso em " ++ caminho ++ ": " ++ erro)
+            putStrLn "A usar dados de exemplo por defeito."
+            return fallback
+
+-- Escrita para os ficheiros quando há atualização ou saída
+guardarTudo :: [Paciente] -> [Medico] -> [Consulta] -> IO ()
+guardarTudo pacientes medicos consultas = do
+    writeFile "pacientes.txt" (formatarPacientes pacientes)
+    writeFile "medicos.txt" (formatarMedicos medicos)
+    writeFile "consultas.txt" (formatarConsultas consultas)
 
 guardarNovoPaciente :: Paciente -> [Paciente] -> IO [Paciente]
 guardarNovoPaciente novoPaciente pacientes =
@@ -19,6 +37,7 @@ guardarNovoPaciente novoPaciente pacientes =
         Right atualizados -> do
             putStrLn "Paciente registado com sucesso!"
             return atualizados
+
 -- op 1
 procurarOuRegistarPaciente :: [Paciente] -> IO [Paciente]
 procurarOuRegistarPaciente pacientes = do
@@ -83,10 +102,11 @@ verMedicosDisponiveis medicos consultas = do
     dia <- getLine
     putStrLn "Insira a hora (HH:MM):"
     hora <- getLine
-    let disponiveis = medicosDisponiveis dia hora medicos consultas
-    if null disponiveis
-        then putStrLn "Nao existem medicos disponiveis nesse horario."
-        else mapM_ print disponiveis
+    if validarData dia && validarHora hora
+        then do
+            let disponiveis = medicosDisponiveis dia hora medicos consultas
+            mapM_ print disponiveis
+        else putStrLn "Data ou hora invalida! Use os formatos AAAA-MM-DD e HH:MM."
 
 -- op 6
 verConsultasEspecialidade :: [Medico] -> [Consulta] -> IO ()
@@ -130,9 +150,12 @@ procurarOuRegistarMedico medicos = do
                                     return atualizados
                         else return medicos
 
-
 main :: IO ()
-main = menuLoop pacientesExemplo medicosExemplo consultasExemplo
+main = do
+    pacientes <- carregarFicheiro "pacientes.txt" parsePacientes pacientesExemplo
+    medicos   <- carregarFicheiro "medicos.txt" parseMedicos medicosExemplo
+    consultas <- carregarFicheiro "consultas.txt" parseConsultas consultasExemplo
+    menuLoop pacientes medicos consultas
 
 menuLoop :: [Paciente] -> [Medico] -> [Consulta] -> IO ()
 menuLoop pacientes medicos consultas = do
@@ -157,6 +180,7 @@ escolherOpcao :: String -> [Paciente] -> [Medico] -> [Consulta] -> IO ()
 escolherOpcao opcao pacientes medicos consultas
     | opcao == "1" = do
                      novosPacientes <- procurarOuRegistarPaciente pacientes
+                     guardarTudo novosPacientes medicos consultas
                      menuLoop novosPacientes medicos consultas
     | opcao == "2" = do
                      verConsultasPaciente consultas
@@ -175,8 +199,11 @@ escolherOpcao opcao pacientes medicos consultas
                      menuLoop pacientes medicos consultas
     | opcao == "7" = do
                      novosMedicos <- procurarOuRegistarMedico medicos
+                     guardarTudo pacientes novosMedicos consultas
                      menuLoop pacientes novosMedicos consultas
-    | opcao == "0" = putStrLn "A sair do programa!"
+    | opcao == "0" = do
+                     guardarTudo pacientes medicos consultas
+                     putStrLn "Dados guardados. A sair do programa!"
     | otherwise    = do
                      putStrLn "Opcao invalida."
                      menuLoop pacientes medicos consultas

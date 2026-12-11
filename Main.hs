@@ -169,7 +169,7 @@ menuLoop pacientes medicos consultas = do
     putStrLn "(4) Listar pacientes sem consultas"
     putStrLn "(5) Listar medicos disponiveis por dia e hora"
     putStrLn "(6) Filtrar consultas por especialidade"
-    putStrLn "(7) Procurar medico por ID (ou registar se nao existir)\n"
+    putStrLn "(7) Procurar medico por ID (ou registar se nao existir)"
     putStrLn "(8) Exportar estatisticas para estatisticas.txt"
     putStrLn "(0) Sair"
     putStrLn "--------------------------------------------"

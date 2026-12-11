@@ -95,12 +95,3 @@ Os estados aceites são `Marcada`, `Realizada` e `Cancelada`. Por exemplo:
 ```text
 101 2026-11-05 09:00 157078146 1 Marcada
 ```
-
-## Limitações a rever
-
-- O parsing de algumas linhas malformadas pode falhar com uma exceção antes de devolver o erro esperado, porque há acessos a posições da lista sem verificar primeiro o número de campos.
-- A validação de data verifica o formato e intervalos simples, mas não confirma se o dia existe no mês (por exemplo, pode aceitar 31 de fevereiro). Além disso, `parseConsulta` não aplica as validações de data e hora ao carregar consultas dos ficheiros.
-- Se um ficheiro não puder ser lido/interpretado, o programa usa os dados de exemplo como fallback. Uma operação posterior de gravação pode substituir o ficheiro problemático por esses dados.
-- `Consultas.hs` e `Domain.hs` têm funções sobrepostas, o que pode causar confusão sobre qual módulo é a fonte oficial.
-
-Estes pontos não impedem a utilização dos dados de exemplo fornecidos, mas devem ser corrigidos ou considerados antes da entrega final.

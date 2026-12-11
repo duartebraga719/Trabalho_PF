@@ -84,3 +84,18 @@ medicoOcupadoEm idM dia hora =
 medicosDisponiveis :: String -> String -> [Medico] -> [Consulta] -> [Medico]
 medicosDisponiveis dia hora medicos consultas =
     filter (\m -> not (medicoOcupadoEm (idMedico m) dia hora consultas)) medicos
+
+gerarRelatorioEstatisticas :: [Paciente] -> [Medico] -> [Consulta] -> String
+gerarRelatorioEstatisticas pacientes medicos consultas =
+    unlines
+        [ "Estatisticas do Sistema de Gestao de Consultas"
+        , "Total de pacientes: " ++ show (length pacientes)
+        , "Total de medicos: " ++ show (length medicos)
+        , "Total de consultas: " ++ show (length consultas)
+        , "Consultas marcadas: " ++ show (contarEstado Marcada)
+        , "Consultas realizadas: " ++ show (contarEstado Realizada)
+        , "Consultas canceladas: " ++ show (contarEstado Cancelada)
+        , "Pacientes sem consultas: " ++ show (length (pacientesSemConsultas pacientes consultas))
+        ]
+  where
+    contarEstado estado = length (filter ((== estado) . estadoConsulta) consultas)

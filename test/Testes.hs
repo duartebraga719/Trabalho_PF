@@ -61,6 +61,18 @@ main = do
         (parsePaciente "157078146 Ana Martins 34 910000001")
     , assertBool "Rejeitar linha de consulta invalida"
         (isLeft (parseConsulta "linha invalida"))
+    , assertEqual "Gerar relatorio de estatisticas"
+        (unlines
+          [ "Estatisticas do Sistema de Gestao de Consultas"
+          , "Total de pacientes: 3"
+          , "Total de medicos: 3"
+          , "Total de consultas: 4"
+          , "Consultas marcadas: 2"
+          , "Consultas realizadas: 1"
+          , "Consultas canceladas: 1"
+          , "Pacientes sem consultas: 0"
+          ])
+        (gerarRelatorioEstatisticas pacientesExemplo medicosExemplo consultasExemplo)
     ]
 
   let passed = length (filter id results)

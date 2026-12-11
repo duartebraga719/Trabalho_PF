@@ -170,6 +170,7 @@ menuLoop pacientes medicos consultas = do
     putStrLn "(5) Listar medicos disponiveis por dia e hora"
     putStrLn "(6) Filtrar consultas por especialidade"
     putStrLn "(7) Procurar medico por ID (ou registar se nao existir)\n"
+    putStrLn "(8) Exportar estatisticas para estatisticas.txt"
     putStrLn "(0) Sair"
     putStrLn "--------------------------------------------"
 
@@ -202,6 +203,10 @@ escolherOpcao opcao pacientes medicos consultas
                      novosMedicos <- procurarOuRegistarMedico medicos
                      guardarTudo pacientes novosMedicos consultas
                      menuLoop pacientes novosMedicos consultas
+    | opcao == "8" = do
+                     writeFile "estatisticas.txt" (gerarRelatorioEstatisticas pacientes medicos consultas)
+                     putStrLn "Estatisticas guardadas em estatisticas.txt."
+                     menuLoop pacientes medicos consultas
     | opcao == "0" = do
                      guardarTudo pacientes medicos consultas
                      putStrLn "Dados guardados. A sair do programa!"

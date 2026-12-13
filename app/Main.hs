@@ -153,9 +153,9 @@ procurarOuRegistarMedico medicos = do
 
 main :: IO ()
 main = do
-    pacientes <- carregarFicheiro "pacientes.txt" parsePacientes pacientesExemplo
-    medicos   <- carregarFicheiro "medicos.txt" parseMedicos medicosExemplo
-    consultas <- carregarFicheiro "consultas.txt" parseConsultas consultasExemplo
+    pacientes <- carregarFicheiro "data/pacientes.txt" parsePacientes pacientesExemplo
+    medicos   <- carregarFicheiro "data/medicos.txt" parseMedicos medicosExemplo
+    consultas <- carregarFicheiro "data/consultas.txt" parseConsultas consultasExemplo
     menuLoop pacientes medicos consultas
 
 menuLoop :: [Paciente] -> [Medico] -> [Consulta] -> IO ()

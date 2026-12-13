@@ -51,10 +51,11 @@ Trabalho_PF/
 │   └── Parsing.hs
 ├── test/
 │   └── Testes.hs
-├── pacientes.txt
-├── medicos.txt
-├── consultas.txt
-├── estatisticas.txt
+├── data/
+│   ├── pacientes.txt
+│   ├── medicos.txt
+│   ├── consultas.txt
+│   └── estatisticas.txt
 └── docs/
     └── relatorio.pdf
 ```
@@ -177,11 +178,11 @@ pesquisarMedicoEspecialidade "Cardiologia" medicosExemplo
 filtrarConsultasPorEspecialidade "Cardiologia" medicosExemplo consultasExemplo
 
 -- Consultar e contar as consultas de um médico
-consultasDoMedico 1 consultasExemplo
-contarConsultasMedico 1 consultasExemplo
+consultasDoMedico "1" consultasExemplo
+contarConsultasMedico "1" consultasExemplo
 
 -- Verificar disponibilidade de um médico
-medicoOcupadoEm 1 "2026-11-05" "09:00" consultasExemplo
+medicoOcupadoEm "1" "2026-11-05" "09:00" consultasExemplo
 medicosDisponiveis "2026-11-05" "09:00" medicosExemplo consultasExemplo
 
 -- Gerar estatísticas em memória

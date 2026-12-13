@@ -31,7 +31,6 @@ Trabalho_PF/
 ├── app/
 │   └── Main.hs
 ├── src/
-│   ├── Consultas.hs
 │   ├── Domain.hs
 │   ├── Model.hs
 │   └── Parsing.hs
@@ -49,7 +48,6 @@ Trabalho_PF/
 - `src/Model.hs` define os tipos do domínio e os dados de exemplo.
 - `src/Domain.hs` contém as operações de pesquisa, registo, filtragem, disponibilidade e cálculo de estatísticas.
 - `src/Parsing.hs` interpreta e formata os registos de texto e valida formatos básicos de data e hora.
-- `src/Consultas.hs` contém funções de pesquisa e contagem semelhantes às de `Domain.hs`; é um módulo legado não utilizado por `Main.hs`.
 - `test/Testes.hs` testa funções do domínio e do parsing.
 - `pacientes.txt`, `medicos.txt` e `consultas.txt` são os ficheiros de dados usados pela aplicação. A opção de estatísticas cria ou substitui `estatisticas.txt`.
 - `docs/relatorio.pdf` contém o relatório final do projeto.
@@ -78,10 +76,10 @@ A suite verifica, entre outros casos, o registo e a pesquisa de pacientes, a con
 
 ## Formato dos ficheiros de dados
 
-Cada registo ocupa uma linha e os campos são separados por espaços:
+Cada registo ocupa uma linha; os campos são separados por espaços, com `|` a delimitar o nome e a especialidade dos médicos:
 
 - `pacientes.txt`: `<numeroUtente> <nome...> <idade> <contacto>`
-- `medicos.txt`: `<idMedico> <nome...> <especialidade>`
+- `medicos.txt`: `<idMedico> <nome do médico> | <especialidade>`; o separador `|` permite especialidades com espaços, como `Medicina Interna`. Linhas antigas sem `|` continuam a ser aceites para especialidades de uma palavra.
 - `consultas.txt`: `<idConsulta> <AAAA-MM-DD> <HH:MM> <numeroUtente> <idMedico> <estado>`
 
 Os estados de consulta são `Marcada`, `Realizada` e `Cancelada`. Exemplo de linha de consulta:

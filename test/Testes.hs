@@ -59,6 +59,20 @@ main = do
     , assertEqual "Parse de linha valida de paciente"
         (Right (Paciente "157078146" "Ana Martins" 34 "910000001"))
         (parsePaciente "157078146 Ana Martins 34 910000001")
+    , assertEqual "Aceitar idade zero no limite minimo"
+        (Right (Paciente "100000000" "Joao Limite" 0 "910000010"))
+        (parsePaciente "100000000 Joao Limite 0 910000010")
+    , assertBool "Rejeitar idade negativa"
+        (isLeft (parsePaciente "100000001 Joao Invalido -1 910000011"))
+    , assertEqual "Parse de medico com especialidade composta"
+        (Right (Medico 4 "Dra. Ana Costa" "Medicina Interna"))
+        (parseMedico "4 Dra. Ana Costa | Medicina Interna")
+    , assertEqual "Parse de medico legado com especialidade simples"
+        (Right (Medico 1 "Dr. Rui Lopes" "Cardiologia"))
+        (parseMedico "1 Dr. Rui Lopes Cardiologia")
+    , assertEqual "Round-trip de medico com especialidade composta"
+        (Right [Medico 4 "Dra. Ana Costa" "Medicina Interna"])
+        (parseMedicos (formatarMedicos [Medico 4 "Dra. Ana Costa" "Medicina Interna"]))
     , assertBool "Rejeitar linha de consulta invalida"
         (isLeft (parseConsulta "linha invalida"))
     , assertEqual "Gerar relatorio de estatisticas"

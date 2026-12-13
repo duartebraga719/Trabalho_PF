@@ -31,15 +31,23 @@ formatarPacientes (Paciente nut nome idade contacto : xs) =
 -- Ex.: 1 Dr. Rui Lopes Cardiologia
 parseMedico :: String -> Either String Medico
 parseMedico linha =
-    case (readMaybe idStr :: Maybe Int) of
-        Just idM | length palavras >= 3 ->
-            Right (Medico idM nome esp)
-        _ -> Left ("Linha de medico invalida: " ++ linha)
+    case break (== '|') linha of
+        (antes, _:depois) ->
+            case words antes of
+                idStr:nomePalavras -> construirMedico idStr nomePalavras (words depois)
+                _ -> linhaInvalida
+        _ ->
+            case words linha of
+                idStr:campos | length campos >= 2 ->
+                    construirMedico idStr (init campos) [last campos]
+                _ -> linhaInvalida
   where
-    palavras = words linha
-    idStr    = head palavras
-    esp      = last palavras
-    nome     = unwords (take (length palavras - 2) (tail palavras))
+    construirMedico idStr nomePalavras espPalavras =
+        case (readMaybe idStr :: Maybe Int) of
+            Just idM | not (null nomePalavras) && not (null espPalavras) ->
+                Right (Medico idM (unwords nomePalavras) (unwords espPalavras))
+            _ -> linhaInvalida
+    linhaInvalida = Left ("Linha de medico invalida: " ++ linha)
 
 parseMedicos :: String -> Either String [Medico]
 parseMedicos conteudo =
@@ -48,7 +56,7 @@ parseMedicos conteudo =
 formatarMedicos :: [Medico] -> String
 formatarMedicos [] = ""
 formatarMedicos (Medico idM nome esp : xs) =
-    unwords [show idM, nome, esp] ++ "\n" ++ formatarMedicos xs
+    unwords [show idM, nome] ++ " | " ++ esp ++ "\n" ++ formatarMedicos xs
 
 -- Validação simples de data no formato AAAA-MM-DD
 validarData :: String -> Bool

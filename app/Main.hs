@@ -25,9 +25,9 @@ carregarFicheiro caminho parser fallback = do
 -- Escrita para os ficheiros quando há atualização ou saída
 guardarTudo :: [Paciente] -> [Medico] -> [Consulta] -> IO ()
 guardarTudo pacientes medicos consultas = do
-    writeFile "pacientes.txt" (formatarPacientes pacientes)
-    writeFile "medicos.txt" (formatarMedicos medicos)
-    writeFile "consultas.txt" (formatarConsultas consultas)
+    writeFile "data/pacientes.txt" (formatarPacientes pacientes)
+    writeFile "data/medicos.txt" (formatarMedicos medicos)
+    writeFile "data/consultas.txt" (formatarConsultas consultas)
 
 guardarNovoPaciente :: Paciente -> [Paciente] -> IO [Paciente]
 guardarNovoPaciente novoPaciente pacientes =
